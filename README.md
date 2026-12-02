@@ -1,6 +1,6 @@
 # jobq
 
-A durable job queue written from scratch in Go, standard library only.
+A durable job queue in Go, standard library only, built with Claude Code.
 
 At-least-once delivery, leases (visibility timeouts), automatic retries with
 per-job attempt budgets, delayed jobs, and dead-letter queues, built to be
@@ -234,13 +234,13 @@ curl -s http://127.0.0.1:8081/metrics
 
 `jobq cluster` asks every node what it believes: who leads, how far its
 log reaches, where its snapshot is. `/metrics` is the Prometheus text
-format, written by hand.
+format, written directly with no client library.
 
 **How it is built.** Four layers, each testable without the one above:
 
 | Layer | What it is |
 |---|---|
-| `raft/` | The Raft algorithm from scratch: election, replication, the commit rule. A node does no I/O and owns no goroutines. |
+| `raft/` | The Raft algorithm with no library: election, replication, the commit rule. A node does no I/O and owns no goroutines. |
 | `raftlog.go` | The Raft log on the same CRC-framed write-ahead log the single node uses. One fsync covers a whole batch of proposals. Compaction replaces the log with a snapshot and its last few thousand entries, atomically. |
 | `cluster/` | The driver that owns the timer, network and disk, and the state machine: an ordinary in-memory `jobq.Queue` fed only by committed log entries, which can be snapshotted and rebuilt. |
 | `jobqhttp`, `jobqd` | The same HTTP API as a single node. A follower answers `421 not_leader` with the leader's address; the client follows it. |
